@@ -1,0 +1,199 @@
+ <!DOCTYPE html>
+<html>
+<head>
+<title>Lucky Wheel</title>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    text-align: center;
+    font-family: Arial;
+    background: radial-gradient(circle, #1a1a1a, #000);
+    color: white;
+}
+
+h1 {
+    margin-top: 20px;
+}
+
+#wheel-container {
+    position: relative;
+    width: 320px;
+    margin: auto;
+}
+
+/* Pointer */
+#pointer {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 30px;
+}
+
+/* Canvas */
+canvas {
+    border-radius: 50%;
+    box-shadow: 0 0 20px gold;
+}
+
+/* Center Button */
+#spinBtn {
+    position: absolute;
+    top: 130px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 15px 20px;
+    border-radius: 50%;
+    border: none;
+    background: gold;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Popup */
+#popup {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+}
+
+#popup-content {
+    background: white;
+    color: black;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 150px auto;
+    width: 250px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎡 Lucky Wheel</h1>
+
+<div id="wheel-container">
+    <div id="pointer">▼</div>
+    <canvas id="wheel" width="300" height="300"></canvas>
+    <button id="spinBtn">SPIN</button>
+</div>
+
+<!-- Popup -->
+<div id="popup">
+    <div id="popup-content">
+        <h2 id="resultText"></h2>
+        <button onclick="closePopup()">OK</button>
+    </div>
+</div>
+
+<script>
+(function(){
+    emailjs.init("TUyXDiLFQmNKjsEyH");
+})();
+
+let options = ["10% OFF","20% OFF","Try Again","Free Gift","50% OFF","Better Luck"];
+let colors = ["#ff5733","#33ff57","#3380ff","#ff33a8","#f1c40f","#9b59b6"];
+
+let canvas = document.getElementById("wheel");
+let ctx = canvas.getContext("2d");
+
+let startAngle = 0;
+let arc = Math.PI / (options.length/2);
+let spinSpeed = 0;
+let spinning = false;
+
+// Draw wheel
+function drawWheel(){
+    for(let i=0;i<options.length;i++){
+        let angle = startAngle + i*arc;
+
+        ctx.beginPath();
+        ctx.moveTo(150,150);
+        ctx.arc(150,150,150,angle,angle+arc);
+        ctx.fillStyle = colors[i];
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(150,150);
+        ctx.rotate(angle + arc/2);
+        ctx.fillStyle = "white";
+        ctx.font = "14px Arial";
+        ctx.fillText(options[i], 60, 5);
+        ctx.restore();
+    }
+}
+
+// Animate
+function rotate(){
+    spinSpeed *= 0.98;
+    startAngle += spinSpeed;
+
+    ctx.clearRect(0,0,300,300);
+    drawWheel();
+
+    if(spinSpeed > 0.002){
+        requestAnimationFrame(rotate);
+    } else {
+        finishSpin();
+    }
+}
+
+// Finish
+function finishSpin(){
+    let degrees = startAngle * 180 / Math.PI + 90;
+    let arcd = arc * 180 / Math.PI;
+    let index = Math.floor((360 - (degrees % 360)) / arcd);
+    let result = options[index];
+
+    showPopup("🎉 Congratulations!<br>" + result);
+
+    let data = JSON.parse(localStorage.getItem("data"));
+
+    emailjs.send("service_xx8fu4r","template_fqi06wa",{
+        name: data.name,
+        phone: data.phone,
+        birthday: data.birthday,
+        anniversary: data.anniversary,
+        pin: data.pin,
+        result: result
+    });
+}
+
+// Spin click
+document.getElementById("spinBtn").onclick = function(){
+
+    if(localStorage.getItem("spun")){
+        showPopup("❌ You can spin only once!");
+        return;
+    }
+
+    localStorage.setItem("spun", true);
+
+    spinSpeed = Math.random()*0.3 + 0.4;
+    rotate();
+
+    this.disabled = true;
+};
+
+// Popup
+function showPopup(text){
+    document.getElementById("resultText").innerHTML = text;
+    document.getElementById("popup").style.display = "block";
+}
+
+function closePopup(){
+    document.getElementById("popup").style.display = "none";
+}
+
+drawWheel();
+</script>
+
+</body>
+</html>

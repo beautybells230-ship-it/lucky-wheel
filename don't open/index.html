@@ -1,0 +1,182 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lucky Draw Form</title>
+<style>
+    body {
+        font-family: Arial;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .form-container {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        width: 350px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+    }
+
+    input {
+        width: 90%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 12px;
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        background: #4facfe;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #007bff;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="form-container">
+    <h2>Enter Your Details</h2>
+
+    <form id="userForm">
+        <input type="text" placeholder="Name" id="name" required>
+        <input type="number" placeholder="Phone Number" id="phone" required>
+         <label>Birthday</label>
+<input type="date" id="birthday" required>
+
+<label>Anniversary</label>
+<input type="date" id="anniversary">
+         <input type="password" id="pin" placeholder="Enter 5-digit PIN" required maxlength="5" pattern="\d{5}">
+        <button type="submit">Spin the Wheel 🎯</button>
+    </form>
+</div>
+
+<script>
+document.getElementById("userForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let data = {
+        name: document.getElementById("name").value,
+        phone: document.getElementById("phone").value,
+        birthday: document.getElementById("birthday").value,
+        anniversary: document.getElementById("anniversary").value,
+        pin: document.getElementById("pin").value
+    };
+
+    localStorage.setItem("formData", JSON.stringify(data));
+
+    window.location.href = "wheel.html";
+});
+</script>
+
+</body>
+</html>
